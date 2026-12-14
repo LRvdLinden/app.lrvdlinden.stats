@@ -1,0 +1,34 @@
+# Laat stats.lrvdlinden.app elke 15 minuten tikken (App Store Connect, reviews, TestFlight, live versies, weekoverzicht),
+# ook als niemand het dashboard of LRbeheer opent. Geen geheimen: de server controleert het GitHub OIDC-token
+# (alleen deze workflow op main van LRvdLinden/app.lrvdlinden.stats).
+name: Stats-tick
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: stats-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tick
+        run: |
+          OIDC=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://stats.lrvdlinden.app" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          echo "::add-mask::$OIDC"
+          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' --max-time 170 -X POST https://stats.lrvdlinden.app/api/ci/tick \
+            -H "Authorization: Bearer $OIDC" -H 'Content-Type: application/json' --data '{}' || echo 000)
+          echo "HTTP $code"; head -c 400 /tmp/out.json 2>/dev/null; echo
+          # 000/404: de site staat nog niet online; geen fout
+          [ "$code" = "200" ] || [ "$code" = "404" ] || [ "$code" = "000" ]

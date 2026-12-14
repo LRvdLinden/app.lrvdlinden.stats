@@ -1,0 +1,22 @@
+# stats.lrvdlinden.app — dashboard (index.html) en API (/api/… → api/index.php)
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Authorization-header doorgeven aan PHP (CGI/FPM)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteRule ^api/cron\.php$ - [F,L]
+  RewriteRule ^api/_ - [F,L]
+  RewriteCond %{REQUEST_URI} ^/api(/|$)
+  RewriteRule ^ api/index.php [L,QSA]
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "same-origin"
+  Header always set X-Frame-Options "DENY"
+</IfModule>
+<FilesMatch "\.(sqlite|sql|md)$">
+  Require all denied
+</FilesMatch>

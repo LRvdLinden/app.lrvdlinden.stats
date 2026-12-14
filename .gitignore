@@ -1,0 +1,7 @@
+config.php
+*.sqlite
+*.sqlite-*
+/web/api/_private/*
+!/web/api/_private/.htaccess
+*.zip
+.DS_Store

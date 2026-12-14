@@ -1,0 +1,2 @@
+# Noodplek voor config.php als er geen map buiten de webmap is. Nooit via het web leesbaar.
+Require all denied
