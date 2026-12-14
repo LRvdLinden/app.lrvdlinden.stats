@@ -27,6 +27,7 @@ Het veld `env` van een app is de omgeving in LRbeheer (`BeheerEnvironment.rawVal
 | `POST /beheer/push/register {token, topic:"app.lrvdlinden.lrbeheer", env, name?, kinds?:{feedback,review,live,android,error,report}, apps?:{<id>:bool}, enabled?}` | `{ok, enabled, kinds, apps, notices}` — één registratie voor alle apps |
 | `GET /beheer/push/notices[?app=]` | `{notices:[{at,app,kind,title,body,sent,failed}], kinds}` |
 | `POST /beheer/push/test` | testmelding |
+| `POST /beheer/import?app= {table, rows}` | eenmalig overzetten uit een eigen beheer (beheer.weekdot.com): `installs`, `install_days`, `track_daily`, `page_daily`, `apple_devices` (max. 1000 rijen per keer) |
 
 ## Meldingen aan LRbeheer (APNs-topic `app.lrvdlinden.lrbeheer`)
 `{aps, lrenv:"<env>", app:"<id>", stats:"<onderdeel>", kind, url:"https://stats.lrvdlinden.app/#<id>/<onderdeel>"}`.
@@ -34,5 +35,7 @@ Onderdelen: `overview, appstore, android, updates, feedback, reviews, testflight
 algemene fouten: `app:""`, `lrenv:"lrvdlinden"`.
 
 ## Openbaar (voor de apps en sites zelf, later)
+beheer.weekdot.com stuurt zijn binnenkomende `track`, `ping` en `apple/register` door met `app=weekdot` (zelfde body).
+
 `POST /track`, `POST /ping`, `GET /android/latest`, `POST /apple/register` zoals Weekdot, met `app` in de body of query.
 `GET /health`.

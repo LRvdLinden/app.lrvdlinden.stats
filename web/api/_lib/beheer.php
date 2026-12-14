@@ -308,3 +308,48 @@ function stMaybeTick(): void {
     @set_time_limit(150);
     try { stTick(); } catch (Throwable $e) { error_log('[lrvdlinden-stats tick] ' . $e->getMessage()); }
 }
+
+// ------------------------------------------------------------------ overzetten vanuit een eigen beheer (Weekdot)
+
+/** Tabellen en sleutels die een ander beheer mag overzetten (POST /api/beheer/import?app=…). */
+const ST_IMPORT = [
+    'installs' => [['install'], ['install', 'platform', 'version_name', 'version_code', 'os', 'locale', 'first_seen', 'last_seen']],
+    'install_days' => [['day', 'install'], ['day', 'install', 'platform', 'version_name', 'version_code']],
+    'track_daily' => [['day', 'event', 'platform', 'page', 'lang'], ['day', 'event', 'platform', 'page', 'lang', 'n']],
+    'page_daily' => [['day', 'page', 'lang', 'ref'], ['day', 'page', 'lang', 'ref', 'n']],
+    'apple_devices' => [['token'], ['token', 'platform', 'env', 'version', 'build', 'locale', 'first_seen', 'last_seen', 'enabled', 'fails']],
+];
+
+/**
+ * POST /api/beheer/import?app=weekdot {table, rows:[{…}]}: eenmalig de bestaande gegevens van beheer.weekdot.com
+ * overnemen. Tellers per dag worden vervangen (zelfde dag opnieuw = zelfde uitkomst); bij installaties en apparaten wint
+ * de nieuwste (last_seen), zodat wat al via het doorsturen binnenkwam niet terug wordt gezet.
+ */
+function stImport(array $b): array {
+    $table = (string)($b['table'] ?? '');
+    if (!isset(ST_IMPORT[$table])) throw new HttpError(400, 'Onbekende tabel');
+    [$keys, $cols] = ST_IMPORT[$table];
+    $rows = $b['rows'] ?? null;
+    if (!is_array($rows) || count($rows) > 1000) throw new HttpError(400, 'Stuur 1 tot 1000 rijen');
+    $done = 0; $skipped = 0;
+    db()->beginTransaction();
+    try {
+        foreach ($rows as $r) {
+            if (!is_array($r)) { $skipped++; continue; }
+            $row = [];
+            foreach ($cols as $c) $row[$c] = isset($r[$c]) && (is_scalar($r[$c])) ? $r[$c] : null;
+            foreach ($keys as $k) if ($row[$k] === null || $row[$k] === '') { $skipped++; continue 2; }
+            if (in_array($table, ['installs', 'apple_devices'], true)) {
+                $k = $keys[0];
+                $have = stOne("SELECT last_seen FROM $table WHERE $k = ?", [$row[$k]]);
+                if ($have !== false && (int)$have > (int)$row['last_seen']) { $skipped++; continue; }
+                if ($table === 'apple_devices') { $row['enabled'] = (int)($row['enabled'] ?? 1); $row['fails'] = (int)($row['fails'] ?? 0); }
+            }
+            if (in_array($table, ['track_daily', 'page_daily'], true)) $row['n'] = max(0, (int)$row['n']);
+            stUpsert($table, $row, $keys);
+            $done++;
+        }
+        db()->commit();
+    } catch (Throwable $e) { db()->rollBack(); throw $e; }
+    return ['ok' => true, 'table' => $table, 'imported' => $done, 'skipped' => $skipped];
+}

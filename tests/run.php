@@ -267,6 +267,18 @@ ok(isset($o['adoption'], $o['delivery'], $o['website'], $o['counts']['openFeedba
 unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REDIRECT_HTTP_AUTHORIZATION']);
 throwsStatus(fn() => stCiTick(), 401, 'ci/tick zonder token');
 
+// --- overzetten vanuit beheer.weekdot.com
+$r = stWith('standr', fn() => stImport(['table' => 'installs', 'rows' => [
+    ['install' => 'x1', 'platform' => 'android', 'version_name' => '1.0', 'version_code' => 1, 'first_seen' => 100, 'last_seen' => 200],
+    ['install' => '', 'platform' => 'android']]]));
+ok($r['imported'] === 1 && $r['skipped'] === 1, 'import: geldige rijen, lege sleutel overgeslagen');
+$r = stWith('standr', fn() => stImport(['table' => 'installs', 'rows' => [['install' => 'x1', 'platform' => 'android', 'version_name' => '0.9', 'first_seen' => 100, 'last_seen' => 150]]]));
+ok($r['skipped'] === 1 && stWith('standr', fn() => stOne('SELECT version_name FROM installs')) === '1.0', 'import: nieuwere installatie blijft staan');
+stWith('standr', fn() => stImport(['table' => 'track_daily', 'rows' => [['day' => '2026-12-01', 'event' => 'download_click', 'platform' => 'android', 'page' => '/', 'lang' => 'nl', 'n' => 5]]]));
+stWith('standr', fn() => stImport(['table' => 'track_daily', 'rows' => [['day' => '2026-12-01', 'event' => 'download_click', 'platform' => 'android', 'page' => '/', 'lang' => 'nl', 'n' => 5]]]));
+ok(stWith('standr', fn() => (int)stOne('SELECT n FROM track_daily')) === 5, 'import: tellers vervangen, niet opgeteld');
+throwsStatus(fn() => stImport(['table' => 'kv', 'rows' => []]), 400, 'import: alleen toegestane tabellen');
+
 array_map('unlink', glob("$tmp/*")); @rmdir($tmp);
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";
 exit($fail ? 1 : 0);

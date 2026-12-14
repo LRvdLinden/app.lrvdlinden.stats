@@ -67,6 +67,7 @@ try {
             if (!in_array($route, $global, true)) stAppParam();
             switch ($route) {
                 case 'GET /beheer/apps': stRespond(200, stApps()); break;
+                case 'POST /beheer/import': stRespond(200, stImport(stBody())); break;
                 case 'GET /beheer/overview': stRespond(200, stOverview((int)($_GET['days'] ?? 30))); $tick = true; break;
                 case 'GET /beheer/android': stRespond(200, stAndroidAdmin()); break;
                 case 'POST /beheer/android': stRespond(200, stAndroidSet(stBody())); break;
