@@ -202,8 +202,8 @@ function parseHash() {
 }
 function renderNav() {
   const list = apps?.apps || [];
-  $("apps").innerHTML = `<a href="#" class="${cur.app ? "" : "on"}"><span class="dot all"></span>${esc(t("Alle apps"))}</a>` +
-    list.map((a) => `<a href="#${esc(a.id)}" class="${a.id === cur.app ? "on" : ""}" style="--c:${esc(a.color)}"><span class="dot" style="background:${esc(a.color)}"></span>${esc(a.name)}
+  $("apps").innerHTML = `<a href="#" class="${cur.app ? "" : "on"}"><img class="appicon" src="img/icon.png" alt="" width="22" height="22">${esc(t("Alle apps"))}</a>` +
+    list.map((a) => `<a href="#${esc(a.id)}" class="${a.id === cur.app ? "on" : ""}" style="--c:${esc(a.color)}"><img class="appicon" src="img/apps/${esc(a.id)}.png?v=20261214b" alt="" width="22" height="22">${esc(a.name)}
       ${(a.counts?.openFeedback || 0) + (a.counts?.unansweredReviews || 0) ? `<em>${num((a.counts.openFeedback || 0) + (a.counts.unansweredReviews || 0))}</em>` : ""}</a>`).join("");
   const a = appInfo();
   $("nav").hidden = !a;
@@ -260,7 +260,7 @@ async function viewAll() {
       ${tile("Reviews zonder antwoord", list.reduce((s, a) => s + (a.counts?.unansweredReviews || 0), 0), "App Store")}
     </div>
     <div class="apps-grid">${list.map((a) => `<a class="card app-card" href="#${esc(a.id)}" style="--c:${esc(a.color)}">
-      <div class="app-head"><span class="dot big" style="background:${esc(a.color)}"></span><b>${esc(a.name)}</b>
+      <div class="app-head"><img class="appicon big" src="img/apps/${esc(a.id)}.png?v=20261214b" alt="" width="32" height="32"><b>${esc(a.name)}</b>
         ${a.appleId ? "" : `<span class="pill warn">${t("Nog niet gevonden in App Store Connect")}</span>`}</div>
       <div class="app-nums"><div><span class="muted">${t("Downloads 7 d")}</span><b>${num(a.downloads7)}</b></div>
         <div><span class="muted">${t("Downloads 30 d")}</span><b>${num(a.downloads30)}</b></div></div>
