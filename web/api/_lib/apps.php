@@ -31,4 +31,6 @@ const ST_APPS = [
         'android' => ['json' => 'https://weekdot.com/download/android.json', 'hosts' => ['weekdot.com']]],
     'standr' => ['env' => 'standr', 'name' => 'Standr', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.standr', 'color' => '#10B981', 'site' => 'https://standr.lrvdlinden.app',
         'android' => ['json' => '', 'hosts' => ['standr.lrvdlinden.app', 'github.com']]],
+    'backuptools' => ['env' => 'backuptools', 'name' => 'BackupTools', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.backuptools', 'color' => '#2747E8', 'site' => 'https://backuptools.lrvdlinden.app',
+        'android' => ['json' => 'https://backuptools.lrvdlinden.app/download/android.json', 'hosts' => ['backuptools.lrvdlinden.app']]],
 ];
