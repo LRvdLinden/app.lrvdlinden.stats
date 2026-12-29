@@ -33,4 +33,6 @@ const ST_APPS = [
         'android' => ['json' => '', 'hosts' => ['standr.lrvdlinden.app', 'github.com']]],
     'backuptools' => ['env' => 'backuptools', 'name' => 'BackupTools', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.backuptools', 'color' => '#2747E8', 'site' => 'https://backuptools.lrvdlinden.app',
         'android' => ['json' => 'https://backuptools.lrvdlinden.app/download/android.json', 'hosts' => ['backuptools.lrvdlinden.app']]],
+    'laadvrij' => ['env' => 'laadvrij', 'name' => 'Laadvrij', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.laadvrij', 'color' => '#5B2CC9', 'site' => 'https://laadvrij.lrvdlinden.app',
+        'android' => ['json' => 'https://laadvrij.lrvdlinden.app/download/android.json', 'hosts' => ['laadvrij.lrvdlinden.app']]],
 ];
