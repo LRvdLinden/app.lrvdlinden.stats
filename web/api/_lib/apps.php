@@ -41,4 +41,6 @@ const ST_APPS = [
     'routevrij' => ['env' => 'routevrij', 'name' => 'Routevrij', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.routevrij', 'color' => '#5B2CC9', 'site' => 'https://routevrij.lrvdlinden.app',
         'android' => ['json' => 'https://routevrij.lrvdlinden.app/download/android.json', 'hosts' => ['routevrij.lrvdlinden.app']],
         'tel' => ['origin' => 'https://routevrij.lrvdlinden.app', 'paginas' => '#^/(?:de/|fr/|en/)?(?:android/|support/|privacy/)?$#', 'max' => 20000, 'dagen' => 395]],
+    'hectometerpaal' => ['env' => 'hectometerpaal', 'name' => 'Paalvinder', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.hectometerpaal', 'color' => '#00703C', 'site' => 'https://hectometerpaal.lrvdlinden.app',
+        'android' => ['json' => 'https://hectometerpaal.lrvdlinden.app/download/android.json', 'hosts' => ['hectometerpaal.lrvdlinden.app']]],
 ];
