@@ -277,11 +277,12 @@ function stTick(bool $force = false, string $only = ''): array {
             foreach (['ios', 'macos'] as $pf) if (is_string($r['apple'][$pf]['error'] ?? null)) stNotifyError("App Store Connect ($pf)", $r['apple'][$pf]['error']);
             if (stNow() - kvAt('prune') > 86400) {
                 db()->prepare('DELETE FROM install_days WHERE day < ?')->execute([stDaysAgo(400)]);
-                db()->prepare('DELETE FROM track_daily WHERE day < ?')->execute([stDaysAgo(800)]);
+                db()->prepare('DELETE FROM track_daily WHERE day < ?')->execute([stDaysAgo(stApp()['tel']['dagen'] ?? 800)]);
                 db()->prepare('DELETE FROM push_log WHERE at < ?')->execute([stNow() - 90 * 86400]);
                 db()->prepare('DELETE FROM apple_devices WHERE last_seen < ?')->execute([stNow() - 180 * 86400]);
                 stCleanDevices();
-                db()->prepare('DELETE FROM page_daily WHERE day < ?')->execute([stDaysAgo(800)]);
+                db()->prepare('DELETE FROM page_daily WHERE day < ?')->execute([stDaysAgo(stApp()['tel']['dagen'] ?? 800)]);
+                db()->prepare('DELETE FROM soort_daily WHERE day < ?')->execute([stDaysAgo(stApp()['tel']['dagen'] ?? 800)]);
                 kvSet('prune', (string)stNow());
             }
             kvSet('app_tick', (string)stNow());

@@ -12,6 +12,9 @@ declare(strict_types=1);
  *   site      website van de app
  *   android   null = geen Android-versie. Anders: json (android.json met versionName/versionCode/url, mag leeg),
  *             hosts (waar de APK mag staan, voor een handmatig gezette versie)
+ *   tel       optioneel, voor een site die belooft alleen anoniem te tellen: alleen dagtotalen van deze pagina's (paginas), alleen
+ *             vanaf deze site (origin), niets bij Do Not Track of Global Privacy Control, hooguit max per dag, na dagen gewist.
+ *             Zo is misbruik te beperken zonder internetadressen te bewaren.
  *
  * Nieuwe app met beheer: achteraan toevoegen (zelfde volgorde als in LRbeheer).
  */
@@ -35,4 +38,7 @@ const ST_APPS = [
         'android' => ['json' => 'https://backuptools.lrvdlinden.app/download/android.json', 'hosts' => ['backuptools.lrvdlinden.app']]],
     'laadvrij' => ['env' => 'laadvrij', 'name' => 'Laadvrij', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.laadvrij', 'color' => '#5B2CC9', 'site' => 'https://laadvrij.lrvdlinden.app',
         'android' => ['json' => 'https://laadvrij.lrvdlinden.app/download/android.json', 'hosts' => ['laadvrij.lrvdlinden.app']]],
+    'routevrij' => ['env' => 'routevrij', 'name' => 'Routevrij', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.routevrij', 'color' => '#5B2CC9', 'site' => 'https://routevrij.lrvdlinden.app',
+        'android' => ['json' => 'https://routevrij.lrvdlinden.app/download/android.json', 'hosts' => ['routevrij.lrvdlinden.app']],
+        'tel' => ['origin' => 'https://routevrij.lrvdlinden.app', 'paginas' => '#^/(?:de/|fr/|en/)?(?:android/|support/|privacy/)?$#', 'max' => 20000, 'dagen' => 395]],
 ];

@@ -279,6 +279,32 @@ stWith('standr', fn() => stImport(['table' => 'track_daily', 'rows' => [['day' =
 ok(stWith('standr', fn() => (int)stOne('SELECT n FROM track_daily')) === 5, 'import: tellers vervangen, niet opgeteld');
 throwsStatus(fn() => stImport(['table' => 'kv', 'rows' => []]), 400, 'import: alleen toegestane tabellen');
 
+// --- Routevrij: alleen anonieme dagtotalen
+$tel = function (array $b, array $srv = []) { foreach (['HTTP_ORIGIN', 'HTTP_DNT', 'HTTP_SEC_GPC'] as $k) unset($_SERVER[$k]);
+    $_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (iPhone)'; foreach ($srv + ['HTTP_ORIGIN' => 'https://routevrij.lrvdlinden.app'] as $k => $v) $_SERVER[$k] = $v;
+    stWith('routevrij', fn() => stTrack($b + ['event' => 'pageview', 'platform' => 'web', 'page' => '/de/', 'lang' => 'de'])); };
+$stand = fn() => (int)stWith('routevrij', fn() => stOne('SELECT COALESCE(SUM(n),0) FROM page_daily'));
+$tel(['ref' => 'https://www.google.de/search?q=geheim']); $tel([]);
+$rij = stWith('routevrij', fn() => stAll('SELECT * FROM page_daily ORDER BY ref DESC'));
+ok($stand() === 2 && count($rij) === 2 && $rij[0]['ref'] === 'google' && $rij[0]['lang'] === 'de' && !str_contains(json_encode($rij), 'geheim'), 'routevrij: bezoek per pagina, taal en verwijzer');
+ok(array_keys($rij[0]) === ['day', 'page', 'lang', 'ref', 'n'], 'routevrij: geen adres, toestel of tijdstip in de tabel');
+$uas = ['iPad' => 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)', 'iPhone' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'Android' => 'Mozilla/5.0 (Linux; Android 15; Pixel 9)',
+    'Mac' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'Windows' => 'Mozilla/5.0 (Windows NT 10.0; Win64)', 'Overig' => 'Mozilla/5.0 (X11; Linux x86_64)'];
+foreach ($uas as $s => $ua) ok(stSoort($ua) === $s, "soort toestel: $s");
+$srt = fn() => stWith('routevrij', fn() => stAll('SELECT * FROM soort_daily ORDER BY soort'));
+ok(count($srt()) === 1 && array_keys($srt()[0]) === ['day', 'soort', 'n'] && $srt()[0]['soort'] === 'iPhone' && (int)$srt()[0]['n'] === 2, 'routevrij: soort toestel alleen als los dagtotaal');
+ok(stWith('routevrij', fn() => stWebsiteStats(30))['devices'] === [['device' => 'iPhone', 'views' => 2]], 'routevrij: soort toestel in het beheer');
+$tel([], ['HTTP_USER_AGENT' => 'Mozilla/5.0 (Linux; Android 6.0.1) (compatible; Googlebot/2.1)']); ok(count($srt()) === 1, 'routevrij: zoekmachines tellen niet per soort');
+$tel([], ['HTTP_DNT' => '1']); $tel([], ['HTTP_SEC_GPC' => '1']); ok($stand() === 2 && (int)$srt()[0]['n'] === 2, 'routevrij: niets bij Do Not Track of Global Privacy Control');
+$tel([], ['HTTP_ORIGIN' => 'https://iemand.anders']); $tel(['page' => '/beheer/']); $tel(['page' => '/x/']); $tel([], ['HTTP_USER_AGENT' => 'curl/8']); ok($stand() === 2, 'routevrij: alleen eigen pagina\'s vanaf de eigen site');
+$tel(['event' => 'download_click', 'platform' => 'android', 'page' => '/fr/android/', 'lang' => 'fr']);
+ok((int)$srt()[0]['n'] === 2, 'routevrij: een download telt niet als bezoek per soort');
+ok(stWith('routevrij', fn() => stAll('SELECT page, lang, n FROM track_daily')) === [['page' => '/fr/android/', 'lang' => 'fr', 'n' => 1]], 'routevrij: download geteld');
+for ($i = 0; $i < 205; $i++) $tel(['ref' => "https://s$i.example"]);
+ok((int)stWith('routevrij', fn() => stOne('SELECT COUNT(DISTINCT ref) FROM page_daily')) <= 200, 'routevrij: hooguit 200 verwijzers per dag');
+stWith('routevrij', fn() => db()->exec("UPDATE page_daily SET n = 20000 WHERE ref = 'google'")); $v = $stand(); $tel([]); ok($stand() === $v, 'routevrij: dagmaximum');
+foreach (['HTTP_ORIGIN', 'HTTP_DNT', 'HTTP_SEC_GPC'] as $k) unset($_SERVER[$k]);
+
 array_map('unlink', glob("$tmp/*")); @rmdir($tmp);
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";
 exit($fail ? 1 : 0);

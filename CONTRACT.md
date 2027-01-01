@@ -2,7 +2,7 @@
 
 Basis: `https://stats.lrvdlinden.app/api`. Zelfde API als het Weekdot-beheer (`beheer.weekdot.com/api`), met één verschil:
 **elk beheer-verzoek over één app krijgt `app=<id>`** (query-parameter, bij GET en POST). App-id's staan in
-`web/api/_lib/apps.php` (`bingr, tunr, pasr, pasrzakelijk, p2000, bekendr, noodpakket, pairr, heli112, weekdot, standr, backuptools, laadvrij`).
+`web/api/_lib/apps.php` (`bingr, tunr, pasr, pasrzakelijk, p2000, bekendr, noodpakket, pairr, heli112, weekdot, standr, backuptools, laadvrij, routevrij`).
 Het veld `env` van een app is de omgeving in LRbeheer (`BeheerEnvironment.rawValue`); Pasr Zakelijk valt onder `pasr`.
 
 ## Inloggen
@@ -20,7 +20,7 @@ Het veld `env` van een app is de omgeving in LRbeheer (`BeheerEnvironment.rawVal
 | `GET\|POST /beheer/feedback?app=`, `POST /beheer/feedback/sync?app=`, `GET /beheer/feedback/crashlog?app=&id=` | als Weekdot |
 | `GET /beheer/reviews?app=`, `POST /beheer/reviews/sync?app=`, `POST /beheer/reviews/reply?app= {id,body}`, `POST /beheer/reviews/delete?app= {id}` | als Weekdot |
 | `GET /beheer/testflight?app=[&force=1]` | als Weekdot |
-| `GET /beheer/website?app=&days=` | als Weekdot |
+| `GET /beheer/website?app=&days=` | als Weekdot + `devices:[{device: iPhone\|iPad\|Android\|Mac\|Windows\|Overig, views}]` (alleen apps met `tel` in `apps.php`, anders leeg) |
 | `GET /beheer/report?app=` | als Weekdot (`current, history, email, text`) |
 | `POST /beheer/report/send` | weekoverzicht van alle apps nu versturen |
 | `GET /beheer/export?app=&type=daily\|sales\|android\|pages\|reviews\|feedback&days=` | CSV |

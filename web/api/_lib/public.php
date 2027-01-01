@@ -25,15 +25,29 @@ function stTrack(array $b): void {
     $event = (string)($b['event'] ?? '');
     $platform = (string)($b['platform'] ?? '');
     if (!in_array($event, ST_TRACK_EVENTS, true)) throw new HttpError(400, 'Onbekend event');
+    if (isset(stApp()['tel']) && !stTelMag($b, stApp()['tel'])) return;
     if ($event === 'pageview') { stPageview($b); return; }
     if (!in_array($platform, ST_PLATFORMS, true)) throw new HttpError(400, 'Onbekend platform');
     if (stIsBot()) return;
     $page = (string)($b['page'] ?? '/');
     $page = preg_match('#^/[A-Za-z0-9/_.\-]{0,118}$#', $page) ? $page : '/';
-    $lang = strtolower(substr((string)($b['lang'] ?? ''), 0, 2));
-    $lang = in_array($lang, ['nl', 'en'], true) ? $lang : 'other';
+    $lang = stTaal($b);
     stUpsert('track_daily', ['day' => stDay(), 'event' => $event, 'platform' => $platform, 'page' => $page, 'lang' => $lang, 'n' => 1],
         ['day', 'event', 'platform', 'page', 'lang'], ['n']);
+}
+
+/** Mag deze telling meedoen? Alleen voor apps met 'tel' in apps.php. Er wordt nooit een internetadres bekeken of bewaard. */
+function stTelMag(array $b, array $tel): bool {
+    if (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1' || stIsBot()) return false;
+    if (($_SERVER['HTTP_ORIGIN'] ?? '') !== $tel['origin'] || !preg_match($tel['paginas'], (string)($b['page'] ?? ''))) return false;
+    if (!in_array($b['event'] ?? '', ['pageview', 'download_click'], true)) return false;
+    $dag = stDay();
+    return (int)stOne('SELECT COALESCE(SUM(n),0) FROM page_daily WHERE day = ?', [$dag]) + (int)stOne('SELECT COALESCE(SUM(n),0) FROM track_daily WHERE day = ?', [$dag]) < $tel['max'];
+}
+/** Taal van een pagina; een app met 'tel' mag ook Duits en Frans. */
+function stTaal(array $b): string {
+    $l = strtolower(substr((string)($b['lang'] ?? ''), 0, 2));
+    return in_array($l, isset(stApp()['tel']) ? ['nl', 'de', 'fr', 'en'] : ['nl', 'en'], true) ? $l : 'other';
 }
 
 /** POST /api/ping {"install","platform","versionName","versionCode","os","locale"} → {"ok":true,"latestVersionCode":n}. */

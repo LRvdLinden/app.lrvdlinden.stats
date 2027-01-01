@@ -359,13 +359,24 @@ function stRefHost(mixed $ref): string {
         if (str_contains($h, $needle)) return $name;
     return $h;
 }
+/** Hooguit 200 verschillende verwijzers per dag voor een app met 'tel': anders kan iemand de lijst volschrijven. */
+function stTelRef(string $ref): string {
+    if ($ref === '' || !isset(stApp()['tel']) || stOne('SELECT 1 FROM page_daily WHERE day = ? AND ref = ? LIMIT 1', [stDay(), $ref]) !== false) return $ref;
+    return (int)stOne('SELECT COUNT(DISTINCT ref) FROM page_daily WHERE day = ?', [stDay()]) < 200 ? $ref : '';
+}
+/** Grove soort toestel uit de User-Agent die de browser toch al meestuurt. De User-Agent zelf wordt nergens bewaard. Een iPad meldt zich vaak als Mac. */
+function stSoort(string $ua): string {
+    foreach (['iPad' => 'iPad', 'iPhone|iPod' => 'iPhone', 'Android' => 'Android', 'Macintosh' => 'Mac', 'Windows' => 'Windows'] as $re => $soort) if (preg_match("/$re/", $ua)) return $soort;
+    return 'Overig';
+}
 function stPageview(array $b): void {
     if (stIsBot()) return;
+    // los dagtotaal, bewust zonder pagina, taal, verwijzer of tijdstip
+    if (isset(stApp()['tel'])) stUpsert('soort_daily', ['day' => stDay(), 'soort' => stSoort((string)($_SERVER['HTTP_USER_AGENT'] ?? '')), 'n' => 1], ['day', 'soort'], ['n']);
     $page = (string)($b['page'] ?? '/');
     $page = preg_match('#^/[A-Za-z0-9/_.\-]{0,118}$#', $page) ? $page : '/';
-    $lang = strtolower(substr((string)($b['lang'] ?? ''), 0, 2));
-    $lang = in_array($lang, ['nl', 'en'], true) ? $lang : 'other';
-    stUpsert('page_daily', ['day' => stDay(), 'page' => $page, 'lang' => $lang, 'ref' => stRefHost($b['ref'] ?? ''), 'n' => 1],
+    $lang = stTaal($b);
+    stUpsert('page_daily', ['day' => stDay(), 'page' => $page, 'lang' => $lang, 'ref' => stTelRef(stRefHost($b['ref'] ?? '')), 'n' => 1],
         ['day', 'page', 'lang', 'ref'], ['n']);
 }
 function stWebsiteStats(int $days): array {
@@ -384,7 +395,9 @@ function stWebsiteStats(int $days): array {
         'referrers' => array_map(fn($r) => ['ref' => $r['ref'] === '' ? null : $r['ref'], 'views' => (int)$r['n']],
             stAll('SELECT ref, SUM(n) AS n FROM page_daily WHERE day >= ? GROUP BY ref ORDER BY n DESC LIMIT 15', [$from])),
         'languages' => array_map(fn($r) => ['lang' => $r['lang'], 'views' => (int)$r['n']],
-            stAll('SELECT lang, SUM(n) AS n FROM page_daily WHERE day >= ? GROUP BY lang ORDER BY n DESC', [$from]))];
+            stAll('SELECT lang, SUM(n) AS n FROM page_daily WHERE day >= ? GROUP BY lang ORDER BY n DESC', [$from])),
+        'devices' => array_map(fn($r) => ['device' => $r['soort'], 'views' => (int)$r['n']],
+            stAll('SELECT soort, SUM(n) AS n FROM soort_daily WHERE day >= ? GROUP BY soort ORDER BY n DESC, soort', [$from]))];
 }
 
 // ------------------------------------------------------------------ (1)(2)(3) Actief per versie, overstap, aflevering, opruimen

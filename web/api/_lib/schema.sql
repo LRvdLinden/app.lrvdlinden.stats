@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS reviews (id VARCHAR(80) NOT NULL PRIMARY KEY, created
 CREATE TABLE IF NOT EXISTS page_daily (day CHAR(10) NOT NULL, page VARCHAR(120) NOT NULL, lang VARCHAR(8) NOT NULL, ref VARCHAR(80) NOT NULL,
   n INT NOT NULL DEFAULT 0, PRIMARY KEY (day, page, lang, ref));
 
+-- Bezoeken per grove soort toestel (iPhone, iPad, Android, Mac, Windows, Overig): los dagtotaal, nergens aan te koppelen.
+CREATE TABLE IF NOT EXISTS soort_daily (day CHAR(10) NOT NULL, soort VARCHAR(8) NOT NULL, n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, soort));
+
 -- (1.1) Meldingen voor de beheerder (LRbeheer / WeekBeheer): apparaten met per soort aan/uit, en een log.
 CREATE TABLE IF NOT EXISTS admin_devices (token VARCHAR(200) NOT NULL PRIMARY KEY, topic VARCHAR(80) NOT NULL, env VARCHAR(12) NOT NULL,
   kinds TEXT, name VARCHAR(80), last_seen BIGINT NOT NULL, enabled INT NOT NULL DEFAULT 1);
