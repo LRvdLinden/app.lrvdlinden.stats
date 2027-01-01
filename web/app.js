@@ -441,6 +441,9 @@ async function viewWebsite() {
       <div class="card"><h2>${t("Verwijzers")}</h2>${table([["Bron"], ["Paginaweergaven", "num"]],
         w.referrers.map((r) => `<tr><td>${esc(r.ref || t("Direct"))}</td><td class="num">${barCell(r.views, maxR)}</td></tr>`))}
         <p class="muted">${w.languages.map((l) => `${esc(l.lang)}: ${num(l.views)}`).join(" · ")}</p></div>
+      ${(w.devices || []).length ? `<div class="card"><h2>${EN ? "Type of device" : "Soort toestel"}</h2>${table([[EN ? "Device" : "Toestel"], ["Paginaweergaven", "num"]],
+        w.devices.map((d) => `<tr><td>${esc(d.device === "Overig" && EN ? "Other" : d.device)}</td><td class="num">${barCell(d.views, Math.max(1, ...w.devices.map((x) => x.views)))}</td></tr>`))}
+        <p class="muted">${EN ? "An iPad often reports itself as a Mac." : "Een iPad meldt zich vaak als Mac."}</p></div>` : ""}
     </div>
     <div class="card"><h2>${t("Kliks")}</h2>${table([["Pagina"], ["Taal"], ["Platform"], ["Kliks", "num"]],
       c.perPage.map((p) => `<tr><td><code>${esc(p.page)}</code></td><td>${esc(p.lang)}</td><td>${esc(PF[p.platform]?.[0] || p.platform)}</td><td class="num">${barCell(p.n, max)}</td></tr>`))}
