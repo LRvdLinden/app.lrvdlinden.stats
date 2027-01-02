@@ -105,6 +105,8 @@ ok($l['versionCode'] === 3 && $l['source'] === 'beheer' && $l['notes']['en'] ===
 $android['versionCode'] = 4; $android['versionName'] = '1.2.0'; stAndroidRemote(true);
 ok(stAndroidLatest()['versionCode'] === 4, 'android: hogere android.json wint van beheer');
 foreach (['versionName', 'versionCode', 'url', 'published', 'minSdk', 'notes'] as $k) ok(array_key_exists($k, stAndroidLatest()), "android/latest heeft $k");
+$v = stAndroidValidate(['versionName' => '1.0.0', 'versionCode' => 4, 'url' => 'https://weekdot.com/download/x.apk', 'bytes' => 1234, 'nieuw' => 'Radar live']);
+ok($v !== null && $v['size'] === 1234 && $v['notes']['nl'] === 'Radar live', 'android.json: bytes en nieuw (WeerZo) worden size en notes.nl');
 
 // --- Apple-registratie
 $tok = fn($c) => str_repeat($c, 64);

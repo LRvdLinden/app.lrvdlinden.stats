@@ -81,9 +81,11 @@ function stAndroidValidate(mixed $j): ?array {
     $host = strtolower((string)parse_url($url, PHP_URL_HOST));
     $hosts = stAndroidCfg()['hosts'] ?? [];
     if (!str_starts_with($url, 'https://') || !in_array(preg_replace('/^www\./', '', $host), $hosts, true) || !preg_match('#\.apk($|\?)#', $url)) return null;
-    $notes = is_array($j['notes'] ?? null) ? $j['notes'] : [];
+    // notes (nl/en); WeerZo schrijft alleen een Nederlandse tekst in `nieuw` en de grootte in `bytes`
+    $notes = is_array($j['notes'] ?? null) ? $j['notes'] : (is_string($j['nieuw'] ?? null) ? ['nl' => $j['nieuw']] : []);
     $out = ['versionName' => $vn, 'versionCode' => $vc, 'url' => $url];
-    if (is_numeric($j['size'] ?? null) && (int)$j['size'] > 0) $out['size'] = (int)$j['size'];
+    $size = $j['size'] ?? $j['bytes'] ?? null;
+    if (is_numeric($size) && (int)$size > 0) $out['size'] = (int)$size;
     if (is_string($j['sha256'] ?? null) && preg_match('/^[0-9a-fA-F]{64}$/', $j['sha256'])) $out['sha256'] = strtolower($j['sha256']);
     $pub = is_string($j['published'] ?? null) ? $j['published'] : '';
     $out['published'] = $pub !== '' && strtotime($pub) ? gmdate('Y-m-d\TH:i:s\Z', (int)strtotime($pub)) : gmdate('Y-m-d\TH:i:s\Z');
