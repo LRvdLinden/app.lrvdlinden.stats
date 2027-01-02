@@ -2,7 +2,7 @@
 
 Basis: `https://stats.lrvdlinden.app/api`. Zelfde API als het Weekdot-beheer (`beheer.weekdot.com/api`), met één verschil:
 **elk beheer-verzoek over één app krijgt `app=<id>`** (query-parameter, bij GET en POST). App-id's staan in
-`web/api/_lib/apps.php` (`bingr, tunr, pasr, pasrzakelijk, p2000, bekendr, noodpakket, pairr, heli112, weekdot, standr, backuptools, laadvrij, routevrij`).
+`web/api/_lib/apps.php` (`bingr, tunr, pasr, pasrzakelijk, p2000, bekendr, noodpakket, pairr, heli112, weekdot, standr, backuptools, laadvrij, routevrij, hectometerpaal, weerzo`).
 Het veld `env` van een app is de omgeving in LRbeheer (`BeheerEnvironment.rawValue`); Pasr Zakelijk valt onder `pasr`.
 
 ## Inloggen

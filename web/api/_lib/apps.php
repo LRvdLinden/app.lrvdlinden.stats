@@ -43,4 +43,6 @@ const ST_APPS = [
         'tel' => ['origin' => 'https://routevrij.lrvdlinden.app', 'paginas' => '#^/(?:de/|fr/|en/)?(?:android/|support/|privacy/)?$#', 'max' => 20000, 'dagen' => 395]],
     'hectometerpaal' => ['env' => 'hectometerpaal', 'name' => 'Paalvinder', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.hectometerpaal', 'color' => '#00703C', 'site' => 'https://hectometerpaal.lrvdlinden.app',
         'android' => ['json' => 'https://hectometerpaal.lrvdlinden.app/download/android.json', 'hosts' => ['hectometerpaal.lrvdlinden.app']]],
+    'weerzo' => ['env' => 'weerzo', 'name' => 'Weerzo', 'appleId' => '', 'bundleId' => 'app.lrvdlinden.weerzo', 'color' => '#2E7CF6', 'site' => 'https://weerzo.lrvdlinden.app',
+        'android' => ['json' => 'https://weerzo.lrvdlinden.app/download/android.json', 'hosts' => ['weerzo.lrvdlinden.app']]],
 ];
